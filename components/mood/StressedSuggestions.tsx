@@ -3,12 +3,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import React, { useEffect, useRef } from "react";
 import {
-    Animated,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Animated,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 
 interface Suggestion {
@@ -21,35 +21,37 @@ interface Suggestion {
 const SUGGESTIONS: Suggestion[] = [
   {
     icon: "leaf-outline",
-    title: "Hít thở sâu",
-    description: "Thực hành 4-7-8: hít vào 4 giây, giữ 7 giây, thở ra 8 giây.",
+    title: "Deep breathing",
+    description:
+      "4-7-8 Practice: Inhale for 4 seconds, hold for 7 seconds, exhale for 8 seconds..",
     color: "#22C55E",
   },
   {
     icon: "walk-outline",
-    title: "Đi bộ nhẹ",
-    description: "Chỉ cần 10 phút đi bộ ngoài trời giúp giảm cortisol đáng kể.",
+    title: "Light walking",
+    description:
+      "Just 10 minutes of outdoor walking can significantly reduce cortisol levels.",
     color: "#3B82F6",
   },
   {
     icon: "musical-notes-outline",
-    title: "Nghe nhạc thư giãn",
+    title: "Listen to relaxing music",
     description:
-      "Âm nhạc nhịp chậm (~60 BPM) giúp não bộ bình tĩnh lại nhanh chóng.",
+      "Relaxing music with a slow tempo (~60 BPM) can help calm the mind quickly.",
     color: "#A855F7",
   },
   {
     icon: "journal-outline",
-    title: "Viết ra cảm xúc",
+    title: "Write down your feelings",
     description:
-      "Ghi lại 3 điều bạn đang lo lắng — xem lại và đánh giá mức độ thực tế.",
+      "Write down 3 things you're worried about — review and assess their realism.",
     color: "#F59E0B",
   },
   {
     icon: "water-outline",
-    title: "Uống nước",
+    title: "Drink water",
     description:
-      "Mất nước làm tăng cảm giác lo âu. Uống 1 ly nước ngay bây giờ.",
+      "Dehydration can increase feelings of anxiety. Drink a glass of water right now.",
     color: "#06B6D4",
   },
 ];
@@ -89,9 +91,9 @@ export default function StressedSuggestions({ onDismiss }: Props) {
         <View style={styles.headerLeft}>
           <Text style={styles.headerEmoji}>💛</Text>
           <View>
-            <Text style={styles.headerTitle}>Bạn đang căng thẳng?</Text>
+            <Text style={styles.headerTitle}>Are you feeling stressed?</Text>
             <Text style={styles.headerSubtitle}>
-              Thử một trong các gợi ý dưới đây
+              Try one of the suggestions below
             </Text>
           </View>
         </View>

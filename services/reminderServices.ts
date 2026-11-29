@@ -1,9 +1,7 @@
-// services/reminderService.ts
-
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Notifications from "expo-notifications";
 
-// ─── Config ───────────────────────────────────────────────────────────────────
+// Config
 
 export type ReminderType = "water" | "eye";
 
@@ -18,16 +16,16 @@ interface ReminderConfig {
 export const REMINDERS: Record<ReminderType, ReminderConfig> = {
   water: {
     id: "water_reminder",
-    title: "💧 Uống nước nào!",
-    body: "Đã 2 tiếng rồi — uống 1 ly nước để giữ sức khoẻ nhé.",
-    intervalSec: 2 * 60 * 60, // 2 giờ
+    title: "💧 Let's Drink!",
+    body: "It's been 2 hours — drink a glass of water to stay healthy.",
+    intervalSec: 2 * 60 * 60, // 2 hours
     icon: "💧",
   },
   eye: {
     id: "eye_reminder",
-    title: "👁 Nghỉ mắt đi bạn!",
-    body: "30 phút nhìn màn hình rồi — nhìn xa 20 giây để mắt thư giãn.",
-    intervalSec: 30 * 60, // 30 phút
+    title: "👁 Take a Break!",
+    body: "30 minutes looking at the screen — look into the distance for 20 seconds to relax your eyes.",
+    intervalSec: 30 * 60, // 30 minutes
     icon: "👁",
   },
 };

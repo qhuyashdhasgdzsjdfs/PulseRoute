@@ -1,5 +1,3 @@
-// app/register.tsx
-
 import { auth } from "@/constants/firebase";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -21,28 +19,30 @@ import {
 // ─── Validation ───────────────────────────────────────────────────────────────
 
 function validateName(name: string): string | null {
-  if (!name.trim()) return "Vui lòng nhập tên.";
-  if (name.trim().length < 2) return "Tên tối thiểu 2 ký tự.";
+  if (!name.trim()) return "Please enter your name.";
+  if (name.trim().length < 2) return "Name must be at least 2 characters long.";
   return null;
 }
 
 function validateEmail(email: string): string | null {
-  if (!email.trim()) return "Vui lòng nhập email.";
-  if (!email.trim().endsWith("@gmail.com")) return "Email phải là @gmail.com.";
+  if (!email.trim()) return "Please enter an email.";
+  if (!email.trim().endsWith("@gmail.com"))
+    return "Email must be a @gmail.com address.";
   return null;
 }
 
 function validatePassword(password: string): string | null {
-  if (!password) return "Vui lòng nhập mật khẩu.";
-  if (password.length < 6) return "Mật khẩu tối thiểu 6 ký tự.";
+  if (!password) return "Please enter a password.";
+  if (password.length < 6)
+    return "Password must be at least 6 characters long.";
   if (!/[A-Z]/.test(password))
-    return "Mật khẩu phải có ít nhất 1 chữ viết hoa.";
+    return "Password must contain at least one uppercase letter.";
   return null;
 }
 
 function validateConfirm(password: string, confirm: string): string | null {
-  if (!confirm) return "Vui lòng xác nhận mật khẩu.";
-  if (password !== confirm) return "Mật khẩu xác nhận không khớp.";
+  if (!confirm) return "Confirm password.";
+  if (password !== confirm) return "Confirm password does not match.";
   return null;
 }
 
@@ -56,9 +56,9 @@ function getStrength(p: string): { label: string; color: string; pct: string } {
   if (/[A-Z]/.test(p)) score++;
   if (/[0-9]/.test(p)) score++;
   if (/[^A-Za-z0-9]/.test(p)) score++;
-  if (score <= 2) return { label: "Yếu", color: "#EF4444", pct: "33%" };
-  if (score <= 3) return { label: "Trung bình", color: "#F59E0B", pct: "66%" };
-  return { label: "Mạnh", color: "#22C55E", pct: "100%" };
+  if (score <= 2) return { label: "Weak", color: "#EF4444", pct: "33%" };
+  if (score <= 3) return { label: "Medium", color: "#F59E0B", pct: "66%" };
+  return { label: "Strong", color: "#22C55E", pct: "100%" };
 }
 
 // ─── Sub components ───────────────────────────────────────────────────────────
@@ -128,17 +128,17 @@ export default function RegisterScreen() {
       );
       await updateProfile(res.user, { displayName: name.trim() });
       console.log("REGISTER OK:", res.user.uid);
-      Alert.alert("Đăng ký thành công! 🎉", "Chào mừng bạn đến với FitBuddy.", [
-        { text: "Bắt đầu", onPress: () => router.replace("/(tabs)") },
+      Alert.alert("Registration successful! 🎉", "Welcome to PulseRoute.", [
+        { text: "Get Started", onPress: () => router.replace("/(tabs)") },
       ]);
     } catch (err: any) {
       const msg =
         err.code === "auth/email-already-in-use"
-          ? "Email này đã được sử dụng."
+          ? "Email this has already been used."
           : err.code === "auth/invalid-email"
-            ? "Email không hợp lệ."
-            : "Đăng ký thất bại. Vui lòng thử lại.";
-      Alert.alert("Đăng ký thất bại", msg);
+            ? "Email is invalid."
+            : "Registration failed. Please try again.";
+      Alert.alert("Registration failed", msg);
     } finally {
       setLoading(false);
     }
@@ -153,8 +153,8 @@ export default function RegisterScreen() {
         contentContainerStyle={s.container}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={s.title}>FitBuddy</Text>
-        <Text style={s.subtitle}>Tạo tài khoản mới 🚀</Text>
+        <Text style={s.title}>PulseRoute</Text>
+        <Text style={s.subtitle}>Create a new account 🚀</Text>
 
         {/* Name */}
         <View style={s.field}>
@@ -166,7 +166,7 @@ export default function RegisterScreen() {
               style={s.icon}
             />
             <TextInput
-              placeholder="Họ và tên"
+              placeholder="Full name"
               placeholderTextColor="#475569"
               style={[s.input, { flex: 1 }]}
               value={name}
@@ -214,7 +214,7 @@ export default function RegisterScreen() {
               style={s.icon}
             />
             <TextInput
-              placeholder="Mật khẩu (có chữ hoa)"
+              placeholder="Password (6+ chars, 1 uppercase)"
               placeholderTextColor="#475569"
               style={[s.input, { flex: 1 }]}
               secureTextEntry={!showPass}
@@ -243,7 +243,10 @@ export default function RegisterScreen() {
                 <View
                   style={[
                     s.strengthFill,
-                    { width: strength.pct, backgroundColor: strength.color },
+                    {
+                      width: `${strength?.pct || 0}%` as any,
+                      backgroundColor: strength?.color || "transparent",
+                    },
                   ]}
                 />
               </View>
@@ -256,10 +259,10 @@ export default function RegisterScreen() {
           {/* Hints */}
           {password.length > 0 && (
             <View style={s.hints}>
-              <HintRow ok={password.length >= 6} text="Tối thiểu 6 ký tự" />
+              <HintRow ok={password.length >= 6} text="At least 6 characters" />
               <HintRow
                 ok={/[A-Z]/.test(password)}
-                text="Có ít nhất 1 chữ viết hoa"
+                text="At least 1 uppercase letter"
               />
             </View>
           )}
@@ -276,7 +279,7 @@ export default function RegisterScreen() {
               style={s.icon}
             />
             <TextInput
-              placeholder="Xác nhận mật khẩu"
+              placeholder="Confirm password"
               placeholderTextColor="#475569"
               style={[s.input, { flex: 1 }]}
               secureTextEntry={!showConfirm}
@@ -309,12 +312,12 @@ export default function RegisterScreen() {
           {loading ? (
             <ActivityIndicator color="#0f172a" />
           ) : (
-            <Text style={s.btnText}>Đăng ký</Text>
+            <Text style={s.btnText}>Register</Text>
           )}
         </TouchableOpacity>
 
         <TouchableOpacity onPress={() => router.push("/login")}>
-          <Text style={s.link}>Đã có tài khoản? Đăng nhập</Text>
+          <Text style={s.link}>Already have an account? Log in</Text>
         </TouchableOpacity>
       </ScrollView>
     </KeyboardAvoidingView>

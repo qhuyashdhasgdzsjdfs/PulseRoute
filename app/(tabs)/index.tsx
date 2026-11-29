@@ -1,4 +1,3 @@
-// app/(tabs)/index.tsx
 import { auth } from "@/constants/firebase";
 import { useGoalsContext } from "@/context/GoalsContext";
 import { usePedometer } from "@/hooks/usePedometer";
@@ -235,12 +234,11 @@ export default function HomeScreen() {
     }
   }, [user]);
 
-  // SỬA LẠI CHỖ NÀY: Thêm AsyncStorage.getItem
   useFocusEffect(
     useCallback(() => {
       loadData();
       if (!user) return;
-      // 👈 THÊM ĐOẠN NÀY ĐỂ ĐỌC DATA TỪ MÁY KHI MỞ TRANG CHỦ
+      // ĐỌC DATA TỪ MÁY KHI MỞ TRANG CHỦ
       // Đọc số nước từ đúng key chứa UID của người đó
       AsyncStorage.getItem(`water_${user.uid}`).then((val) => {
         if (val) setLocalGlasses(Number(val));
@@ -259,8 +257,7 @@ export default function HomeScreen() {
   const displayName = user.displayName ?? user.email?.split("@")[0] ?? "there";
   const displaySteps = Math.max(steps, activity?.steps ?? 0);
 
-  // SỬA LẠI CHỖ NÀY: Dùng Math.max để so sánh local và mạng
-  // 👈 SỬA THÀNH NHƯ SAU:
+  // Math.max để so sánh local và mạng
   const glasses = Math.max(localGlasses, activity?.glasses ?? 0);
 
   const moodData = moodInfo(mood?.mood);
@@ -296,7 +293,7 @@ export default function HomeScreen() {
     >
       {/* Header */}
       <View style={s.header}>
-        <Text style={s.appName}>FitBuddy</Text>
+        <Text style={s.appName}>PulseRoute</Text>
         <TouchableOpacity
           style={s.avatar}
           onPress={() => router.push("/(tabs)/profile")}

@@ -1,15 +1,13 @@
-// services/activityService.ts
-
 import { Pedometer } from "expo-sensors";
 import { getApp } from "firebase/app";
 import {
-  collection,
-  doc,
-  getDocs,
-  getFirestore,
-  query,
-  setDoc,
-  where,
+    collection,
+    doc,
+    getDocs,
+    getFirestore,
+    query,
+    setDoc,
+    where,
 } from "firebase/firestore";
 
 // ─── Types ────────────────────────────────────────────────────────────────────

@@ -1,5 +1,3 @@
-// app/login.tsx
-
 import { auth } from "@/constants/firebase";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -20,14 +18,16 @@ import {
 // ─── Validation ───────────────────────────────────────────────────────────────
 
 function validateEmail(email: string): string | null {
-  if (!email.trim()) return "Vui lòng nhập email.";
-  if (!email.trim().endsWith("@gmail.com")) return "Email phải là @gmail.com.";
+  if (!email.trim()) return "Please enter your email.";
+  if (!email.trim().endsWith("@gmail.com"))
+    return "Email must be a @gmail.com address.";
   return null;
 }
 
 function validatePassword(password: string): string | null {
-  if (!password) return "Vui lòng nhập mật khẩu.";
-  if (password.length < 6) return "Mật khẩu tối thiểu 6 ký tự.";
+  if (!password) return "Please enter your password.";
+  if (password.length < 6)
+    return "Password must be at least 6 characters long.";
   return null;
 }
 
@@ -67,11 +67,11 @@ export default function LoginScreen() {
         err.code === "auth/invalid-credential" ||
         err.code === "auth/user-not-found" ||
         err.code === "auth/wrong-password"
-          ? "Email hoặc mật khẩu không đúng."
+          ? "Invalid email or password."
           : err.code === "auth/too-many-requests"
-            ? "Tài khoản tạm khóa do đăng nhập sai nhiều lần."
-            : "Đăng nhập thất bại. Vui lòng thử lại.";
-      Alert.alert("Đăng nhập thất bại", msg);
+            ? "Account temporarily locked due to too many failed login attempts."
+            : "Login failed. Please try again.";
+      Alert.alert("Login failed", msg);
     } finally {
       setLoading(false);
     }
@@ -84,7 +84,7 @@ export default function LoginScreen() {
     >
       <View style={styles.container}>
         {/* Header */}
-        <Text style={styles.title}>FitBuddy</Text>
+        <Text style={styles.title}>PulseRoute</Text>
         <Text style={styles.subtitle}>Stay healthy, stay focused 💪</Text>
 
         {/* Email */}
@@ -165,13 +165,13 @@ export default function LoginScreen() {
           {loading ? (
             <ActivityIndicator color="#0f172a" />
           ) : (
-            <Text style={styles.buttonText}>Đăng nhập</Text>
+            <Text style={styles.buttonText}>Login</Text>
           )}
         </TouchableOpacity>
 
         {/* Register link */}
         <TouchableOpacity onPress={() => router.push("/register")}>
-          <Text style={styles.link}>Chưa có tài khoản? Đăng ký ngay</Text>
+          <Text style={styles.link}>Dont have an account? Register now</Text>
         </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>
