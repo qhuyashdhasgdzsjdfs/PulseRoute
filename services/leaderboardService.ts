@@ -1,76 +1,85 @@
 // services/leaderboardService.ts
-
 import { getApp } from "firebase/app";
 import {
-    collection,
-    doc,
-    getDocs,
-    getFirestore,
-    query,
-    setDoc,
-    where,
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  getFirestore,
+  query,
+  setDoc,
+  where,
 } from "firebase/firestore";
-
-// ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface LeaderboardEntry {
   userId: string;
   displayName: string;
-  avatar: string; // emoji
   steps: number;
-  date: string; // "YYYY-MM-DD"
+  bonusPoints: number;
+  totalScore: number;
+  date: string;
   updatedAt: number;
 }
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function getDb() {
-  return getFirestore(getApp());
-}
-
-function today(): string {
+function todayStr() {
   return new Date().toISOString().split("T")[0];
 }
-
-const COLLECTION = "leaderboard";
-
-// ─── Save / upsert ────────────────────────────────────────────────────────────
 
 export async function saveLeaderboardEntry(
   userId: string,
   displayName: string,
   steps: number,
-  avatar = "😊",
 ): Promise<void> {
-  const db = getDb();
-  const date = today();
-  const docId = `${userId}_${date}`;
+  if (!userId || userId === "guest") return;
 
-  const entry: LeaderboardEntry = {
-    userId,
-    displayName,
-    avatar,
-    steps,
-    date,
-    updatedAt: Date.now(),
-  };
+  const db = getFirestore(getApp());
+  const today = todayStr();
+  const docRef = doc(db, "leaderboard", `${userId}_${today}`);
+  const snap = await getDoc(docRef);
 
-  await setDoc(doc(db, COLLECTION, docId), entry);
+  const prev = snap.exists() ? snap.data() : {};
+  const bonusPoints = prev.bonusPoints ?? 0;
+  const bestSteps = Math.max(prev.steps ?? 0, steps);
+  const totalScore = bestSteps + bonusPoints;
+
+  await setDoc(
+    docRef,
+    {
+      userId,
+      displayName,
+      steps: bestSteps,
+      bonusPoints,
+      totalScore,
+      date: today,
+      updatedAt: Date.now(),
+    },
+    { merge: true },
+  );
 }
 
-// ─── Fetch today's leaderboard ────────────────────────────────────────────────
-// Chỉ dùng 1 where để tránh composite index
+export async function getTodayLeaderboard(): Promise<LeaderboardEntry[]> {
+  const db = getFirestore(getApp());
+  const today = todayStr();
 
-export async function fetchLeaderboard(): Promise<LeaderboardEntry[]> {
-  const db = getDb();
-  const date = today();
+  // Chỉ dùng 1 điều kiện where() để không cần tạo Composite Index trên Firebase
+  const q = query(collection(db, "leaderboard"), where("date", "==", today));
+  const snap = await getDocs(q);
 
-  // Lấy tất cả entries, lọc date trong JS
-  const snap = await getDocs(
-    query(collection(db, COLLECTION), where("date", "==", date)),
-  );
+  const list: LeaderboardEntry[] = snap.docs.map((d) => {
+    const data = d.data() as any;
+    const steps = data.steps ?? 0;
+    const bonusPoints = data.bonusPoints ?? 0;
+    return {
+      userId: data.userId ?? d.id,
+      displayName: data.displayName ?? "Anonymous",
+      steps,
+      bonusPoints,
+      totalScore: data.totalScore ?? steps + bonusPoints,
+      date: data.date ?? today,
+      updatedAt: data.updatedAt ?? 0,
+    };
+  });
 
-  return snap.docs
-    .map((d) => d.data() as LeaderboardEntry)
-    .sort((a, b) => b.steps - a.steps);
+  // Sắp xếp điểm cao nhất lên đầu
+  return list.sort((a, b) => b.totalScore - a.totalScore);
 }

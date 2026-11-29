@@ -1,16 +1,19 @@
-// services/moodService.ts
-
+import {
+    DailyMoodRecord,
+    MoodEntry,
+    MoodType,
+    SessionType,
+} from "@/types/mood";
 import { getApp } from "firebase/app";
 import {
-  collection,
-  doc,
-  getDocs,
-  getFirestore,
-  query,
-  setDoc,
-  where,
+    collection,
+    doc,
+    getDocs,
+    getFirestore,
+    query,
+    setDoc,
+    where,
 } from "firebase/firestore";
-import { MoodEntry, MoodType, SessionType, DailyMoodRecord } from "@/types/mood";
 
 function getDb() {
   return getFirestore(getApp());
@@ -31,10 +34,10 @@ export async function saveMood(
   userId: string,
   mood: MoodType,
   session: SessionType,
-  note?: string
+  note?: string,
 ): Promise<void> {
-  const db    = getDb();
-  const date  = formatDate(new Date());
+  const db = getDb();
+  const date = formatDate(new Date());
   const docId = `${userId}_${date}_${session}`;
 
   const entry: MoodEntry = {
@@ -50,12 +53,12 @@ export async function saveMood(
 }
 
 export async function getTodayMoods(userId: string): Promise<DailyMoodRecord> {
-  const db   = getDb();
+  const db = getDb();
   const date = formatDate(new Date());
 
-  // ✅ 1 where duy nhất, lọc date trong JS
+  // lọc date trong JS
   const snap = await getDocs(
-    query(collection(db, COLLECTION), where("userId", "==", userId))
+    query(collection(db, COLLECTION), where("userId", "==", userId)),
   );
 
   const record: DailyMoodRecord = { date };
@@ -70,12 +73,11 @@ export async function getTodayMoods(userId: string): Promise<DailyMoodRecord> {
   return record;
 }
 
-// ✅ Không dùng orderBy — sort trong JS để tránh composite index
 export async function getLatestMood(userId: string): Promise<MoodEntry | null> {
   const db = getDb();
 
   const snap = await getDocs(
-    query(collection(db, COLLECTION), where("userId", "==", userId))
+    query(collection(db, COLLECTION), where("userId", "==", userId)),
   );
 
   if (snap.empty) return null;
@@ -90,16 +92,16 @@ export async function getLatestMood(userId: string): Promise<MoodEntry | null> {
 
 export async function getRecentMoods(
   userId: string,
-  days = 7
+  days = 7,
 ): Promise<MoodEntry[]> {
-  const db     = getDb();
+  const db = getDb();
   const cutoff = new Date();
   cutoff.setDate(cutoff.getDate() - days);
   const cutoffDate = formatDate(cutoff);
 
   // ✅ 1 where duy nhất, lọc và sort trong JS
   const snap = await getDocs(
-    query(collection(db, COLLECTION), where("userId", "==", userId))
+    query(collection(db, COLLECTION), where("userId", "==", userId)),
   );
 
   return snap.docs

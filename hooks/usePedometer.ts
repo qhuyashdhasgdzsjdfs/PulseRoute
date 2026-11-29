@@ -1,4 +1,3 @@
-// hooks/usePedometer.ts
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Pedometer } from "expo-sensors";
 import { getApp } from "firebase/app";
@@ -27,7 +26,7 @@ export function usePedometer(): PedometerData {
   const [status, setStatus] = useState("Đang khởi động...");
   const [error, setError] = useState<string | null>(null);
 
-  // 1. TẠO STATE LẮNG NGHE SỰ THAY ĐỔI CỦA USER ID
+  // STATE LẮNG NGHE SỰ THAY ĐỔI CỦA USER ID
   const [userId, setUserId] = useState(() => {
     return getAuth(getApp()).currentUser?.uid || "guest";
   });
@@ -45,7 +44,7 @@ export function usePedometer(): PedometerData {
   const watchedStepsRef = useRef(0);
   const subRef = useRef<{ remove: () => void } | null>(null);
 
-  // 2. THUẬT TOÁN ĐẾM BƯỚC SẼ TỰ ĐỘNG CHẠY LẠI TỪ ĐẦU KHI `userId` THAY ĐỔI
+  // ĐẾM BƯỚC SẼ TỰ ĐỘNG CHẠY LẠI TỪ ĐẦU KHI `userId` THAY ĐỔI
   useEffect(() => {
     let cancelled = false;
 
@@ -54,7 +53,7 @@ export function usePedometer(): PedometerData {
     watchedStepsRef.current = 0;
     setSteps(0);
 
-    // ── Bước 1: Subscribe ngay lập tức ──────────────────────
+    // Subscribe ngay lập tức
     subRef.current = Pedometer.watchStepCount((result) => {
       if (cancelled) return;
       watchedStepsRef.current = result.steps;
@@ -63,7 +62,7 @@ export function usePedometer(): PedometerData {
 
     setStatus("watchStepCount đã bắt đầu");
 
-    // ── Bước 2: Load ngầm Baseline (Offset) cho từng User ─────────────────
+    // Load ngầm Baseline (Offset) cho từng User
     async function loadUserBaseline() {
       const start = new Date();
       start.setHours(0, 0, 0, 0);
@@ -87,7 +86,7 @@ export function usePedometer(): PedometerData {
       let offset = 0;
 
       if (storedOffset === null) {
-        // User mới tinh: Ghi nhận số bước máy đang có làm điểm 0
+        // Ghi nhận số bước máy đang có làm điểm 0
         offset = deviceStepsToday;
         await AsyncStorage.setItem(offsetKey, offset.toString());
       } else {
@@ -95,7 +94,7 @@ export function usePedometer(): PedometerData {
         offset = parseInt(storedOffset, 10);
       }
 
-      // Công thức: Bước hiển thị = Tổng máy - Điểm neo
+      // Bước hiển thị = Tổng máy - Điểm neo
       userBaselineRef.current = Math.max(0, deviceStepsToday - offset);
 
       // Cập nhật lên UI
@@ -111,7 +110,7 @@ export function usePedometer(): PedometerData {
       subRef.current?.remove();
       subRef.current = null;
     };
-  }, [userId]); // 👈 Điểm mấu chốt: Lắng nghe sự thay đổi của userId ở đây
+  }, [userId]); // sự thay đổi của userId ở đây
 
   return {
     steps,

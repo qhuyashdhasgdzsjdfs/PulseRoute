@@ -1,4 +1,3 @@
-// app/_layout.tsx
 import { GoalsProvider } from "@/context/GoalsContext";
 import {
   DarkTheme,

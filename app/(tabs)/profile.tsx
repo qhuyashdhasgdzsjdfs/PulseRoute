@@ -1,5 +1,3 @@
-// app/(tabs)/profile.tsx
-
 import { auth } from "@/constants/firebase";
 import { useGoalsContext } from "@/context/GoalsContext";
 import { UserGoals } from "@/hooks/useGoals";
@@ -188,7 +186,7 @@ function GoalModal({
 const m = StyleSheet.create({
   overlay: { flex: 1, justifyContent: "flex-end" },
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(0,0,0,0.45)",
   },
   sheet: {

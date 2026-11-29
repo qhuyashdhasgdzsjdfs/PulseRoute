@@ -1,6 +1,4 @@
 // app/(tabs)/activity.tsx
-// ✅ Steps + Water + Save + Reminders
-
 import { useGoalsContext } from "@/context/GoalsContext";
 import { usePedometer } from "@/hooks/usePedometer";
 import { saveActivity } from "@/services/activityService";
@@ -32,7 +30,7 @@ import {
   View,
 } from "react-native";
 
-// ─── Notification helpers (safe — no crash in Expo Go) ───────────────────────
+// ─── Notification helpers ────────────────────────────────────────────────────
 
 async function requestPermission(): Promise<boolean> {
   try {
@@ -457,12 +455,10 @@ export default function ActivityScreen() {
   const [stepRemind, setStepRemind] = useState(false);
   const [waterRemind, setWaterRemind] = useState(false);
 
-  // Load water + reminder prefs on focus
   useFocusEffect(
     useCallback(() => {
       (async () => {
         try {
-          // Thay vì dùng WATER_DATE_KEY tĩnh, hãy dùng getDateKey(userId)
           const storedDate = await AsyncStorage.getItem(getDateKey(userId));
           if (storedDate !== todayStr()) {
             await AsyncStorage.setItem(getDateKey(userId), todayStr());
@@ -471,11 +467,18 @@ export default function ActivityScreen() {
           const g = await loadWaterFirestore(userId);
           setGlasses(g);
           await AsyncStorage.setItem(getWaterKey(userId), String(g));
+
+          const [sPref, wPref] = await Promise.all([
+            AsyncStorage.getItem(STEP_PREF),
+            AsyncStorage.getItem(WATER_PREF),
+          ]);
+          setStepRemind(sPref === "1");
+          setWaterRemind(wPref === "1");
         } catch {}
-        // ... (Phần notification giữ nguyên)
       })();
     }, [userId]),
   );
+
   async function handleAddWater(n: number) {
     const next = Math.max(0, glasses + n);
     setGlasses(next);
@@ -643,7 +646,7 @@ export default function ActivityScreen() {
         onAdd={handleAddWater}
       />
 
-      {/* ── Reminders ───────────────────────────────────────────── */}
+      {/* ── Reminders ─────────────────────────────────────────── */}
       <Text style={s.section}>🔔 Reminders</Text>
 
       <ReminderCard
@@ -670,13 +673,13 @@ export default function ActivityScreen() {
         onToggle={toggleWaterReminder}
       />
 
-      {/* Note about native build */}
+      {/* Note about Expo Go vs native build */}
       <View style={s.noteBox}>
         <Ionicons name="information-circle-outline" size={14} color="#6B7280" />
         <Text style={s.noteTxt}>
           {Platform.OS === "ios"
-            ? "Push notifications require a native build — won't fire in Expo Go"
-            : "Toggle on to receive background reminders"}
+            ? "Reminders require a native build (EAS Build) — Expo Go shows a preview alert"
+            : "Allow notifications in device Settings for background alerts"}
         </Text>
       </View>
 
